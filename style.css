@@ -14,6 +14,7 @@ body {
   --gdk: #1e5c24;
   --brown: #7a5230;
   --dim: #5a7a5a;
+  --yellow: #f0c030;
   --px: "Press Start 2P", monospace;
   --body: "Nunito", sans-serif;
 }
@@ -515,13 +516,9 @@ body.pre-render-active .scene-back-button {
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
 }
 
-/*
-
 .tourist-marker {
-  width: 20px;
-  height: 20px;
-  position: relative;
-  overflow: visible;
+  width: 18px;
+  height: 18px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -532,13 +529,27 @@ body.pre-render-active .scene-back-button {
 .tourist-marker .marker-dot {
   width: 100%;
   height: 100%;
-  border-radius: 50%;
-  background: white;
-  border: 2px solid #2196f3;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+  background: var(--yellow);
+  outline: 3px solid var(--ink);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+  animation: markerPulse 1.6s ease-in-out infinite;
+  transition: transform 0.15s ease;
 }
 
-*/
+.tourist-marker:hover .marker-dot {
+  background: var(--white);
+  transform: scale(1.3);
+}
+
+@keyframes markerPulse {
+  0%,
+  100% {
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35), 0 0 0 0 rgba(240, 192, 48, 0.6);
+  }
+  50% {
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35), 0 0 0 8px rgba(240, 192, 48, 0);
+  }
+}
 
 .tooltip-card {
   position: absolute;
@@ -554,4 +565,413 @@ body.pre-render-active .scene-back-button {
   display: block;
   border-top-left-radius: 0.25rem;
   border-top-right-radius: 0.25rem;
+}
+
+/* spot frame: municipality, packages link, image fallback */
+.spot-frame-municipality {
+  font-family: var(--px);
+  font-size: 0.36rem;
+  line-height: 1.9;
+  color: var(--brown);
+  letter-spacing: 0.04em;
+}
+
+.spot-frame-image {
+  display: none;
+  width: 100%;
+  height: min(30vh, 240px);
+  object-fit: cover;
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.2);
+}
+
+.spot-frame-packages {
+  display: inline-block;
+  padding: 8px 10px;
+  background: var(--yellow);
+  outline: 3px solid var(--brown);
+  box-shadow: 3px 3px 0 var(--brown);
+  font-family: var(--px);
+  font-size: 0.34rem;
+  line-height: 1.8;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.spot-frame-packages:hover {
+  transform: translate(-1px, -1px);
+  color: var(--ink);
+}
+
+.tooltip-card img {
+  height: 120px;
+  object-fit: cover;
+}
+
+.tooltip-card .card-municipality {
+  color: #f0c030;
+  font-weight: 700;
+}
+
+/* =====================================================================
+   Province map: town labels, town panel, named spot pins
+   ===================================================================== */
+.town-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border: none;
+  background: rgba(253, 248, 236, 0.92);
+  outline: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+  font-family: var(--px);
+  font-size: 0.32rem;
+  line-height: 1.6;
+  color: var(--ink);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.town-label.is-empty {
+  opacity: 0.72;
+  font-size: 0.28rem;
+}
+
+.town-label-count {
+  min-width: 14px;
+  padding: 0 3px;
+  background: var(--yellow);
+  outline: 2px solid var(--brown);
+  text-align: center;
+}
+
+.town-label:hover,
+.town-label.is-hover {
+  background: var(--yellow);
+  transform: translateY(-3px) scale(1.08);
+  opacity: 1;
+}
+
+.town-panel {
+  position: fixed;
+  top: 16px;
+  left: 76px;
+  z-index: 12010;
+  width: min(290px, calc(100vw - 24px));
+  max-height: calc(100vh - 120px);
+  display: flex;
+  flex-direction: column;
+  border: 4px solid var(--ink);
+  background: var(--cream);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-12px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+}
+
+.town-panel.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
+}
+
+.town-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0.7rem 0.85rem;
+  background: var(--brown);
+  border-bottom: 4px solid #3a1a08;
+}
+
+.town-panel-header .town-panel-kicker {
+  color: var(--yellow);
+  margin: 0;
+}
+
+.town-panel-title {
+  margin: 4px 0 0;
+  font-family: var(--px);
+  font-size: 0.6rem;
+  line-height: 1.7;
+  color: var(--white);
+  text-transform: uppercase;
+}
+
+.town-panel-close {
+  border: none;
+  outline: 3px solid #3a1a08;
+  background: var(--white);
+  color: #3a1a08;
+  width: 28px;
+  height: 28px;
+  font-family: var(--px);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.town-panel-body {
+  padding: 0.85rem;
+  overflow: auto;
+  font-family: var(--body);
+}
+
+.town-panel-kicker {
+  font-family: var(--px);
+  font-size: 0.3rem;
+  letter-spacing: 0.1em;
+  color: var(--dim);
+  margin: 10px 0 6px;
+}
+
+.town-panel-meta {
+  font-family: var(--px);
+  font-size: 0.32rem;
+  color: var(--brown);
+  line-height: 1.8;
+}
+
+.town-panel-desc {
+  margin: 6px 0 0;
+  font-weight: 700;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+.town-panel-spots {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.town-spot button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  align-items: center;
+  text-align: left;
+  padding: 6px 8px;
+  border: none;
+  background: var(--white);
+  outline: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.town-spot button:hover,
+.town-spot.is-active button {
+  background: #fff4d0;
+  transform: translate(-1px, -1px);
+}
+
+.town-spot-num {
+  grid-row: 1 / 3;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--yellow);
+  outline: 2px solid var(--ink);
+  font-family: var(--px);
+  font-size: 0.32rem;
+  color: var(--ink);
+}
+
+.town-spot-name {
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+
+.town-spot-cat {
+  font-family: var(--px);
+  font-size: 0.28rem;
+  color: var(--dim);
+}
+
+.town-spot-empty {
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--dim);
+}
+
+.tourist-marker {
+  position: relative;
+  padding: 0;
+  border: none;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.tourist-marker .marker-name {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  padding: 2px 5px;
+  background: rgba(26, 46, 26, 0.85);
+  font-family: var(--px);
+  font-size: 0.28rem;
+  line-height: 1.6;
+  color: #fff;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .town-panel {
+    top: auto;
+    left: 10px;
+    right: 10px;
+    bottom: 76px;
+    width: auto;
+    max-height: 40vh;
+  }
+  .town-label {
+    font-size: 0.26rem;
+  }
+}
+
+/* Tourist spot pins (town view): photo bubble that bobs above its prop */
+.spot-pin {
+  --accent: #f0c030;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.spot-pin-bubble {
+  position: relative;
+  display: block;
+  animation: spotPinBob 2.4s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+  transition: transform 0.15s ease;
+}
+
+.spot-pin-photo {
+  display: block;
+  width: 54px;
+  height: 54px;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  outline: 3px solid var(--ink);
+  box-shadow: 0 0 0 6px var(--accent), 4px 6px 0 6px rgba(0, 0, 0, 0.25);
+  background: var(--cream);
+}
+
+.spot-pin-photo.is-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.spot-pin-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* little pointer under the bubble */
+.spot-pin-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -17px;
+  transform: translateX(-50%);
+  border: 8px solid transparent;
+  border-top: 10px solid var(--accent);
+}
+
+.spot-pin-num {
+  position: absolute;
+  top: -8px;
+  left: -10px;
+  min-width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--yellow);
+  outline: 2px solid var(--ink);
+  font-family: var(--px);
+  font-size: 0.34rem;
+  color: var(--ink);
+}
+
+.spot-pin-icon {
+  position: absolute;
+  right: -12px;
+  bottom: -4px;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  outline: 2px solid var(--ink);
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.spot-pin-name {
+  margin-top: 22px;
+  padding: 3px 6px;
+  background: var(--ink);
+  outline: 2px solid var(--accent);
+  font-family: var(--px);
+  font-size: 0.3rem;
+  line-height: 1.6;
+  color: #fff;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.spot-pin:hover .spot-pin-bubble,
+.spot-pin:focus-visible .spot-pin-bubble {
+  animation-play-state: paused;
+  transform: scale(1.18) translateY(-4px);
+}
+
+.spot-pin:hover .spot-pin-name {
+  background: var(--accent);
+  color: var(--ink);
+  outline-color: var(--ink);
+}
+
+@keyframes spotPinBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spot-pin-bubble { animation: none; }
 }

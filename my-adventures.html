@@ -101,7 +101,7 @@
         <div class="modal-hdr" id="rateHdr">
           <div class="modal-ttl">RATE ADVENTURE</div>
           <div class="modal-sub" id="rateTourName"></div>
-          <button class="close-btn" onclick="closeRating()">✕</button>
+          <button type="button" class="close-btn" onclick="closeRating()" aria-label="Close">✕</button>
         </div>
         <div class="modal-body" id="rateBody">
           <div id="rateForm">
@@ -149,7 +149,7 @@
           </div>
 
           <div class="done-screen hidden" id="rateDone">
-            <img src="public/success.png" alt="" width="20" height="20" />
+            <img src="/success.png" alt="" width="20" height="20" />
             <div class="done-text" id="doneText">RATING SAVED!</div>
           </div>
         </div>
@@ -157,23 +157,6 @@
     </div>
 
     <script src="/music-manager.js"></script>
-    <script>
-      window.musicManager?.mountControls({ defaultTrack: "lofi" });
-
-      const musicControls = document.getElementById("sdnMusicControls");
-      if (musicControls) {
-        musicControls.style.top = "auto";
-        musicControls.style.right = "auto";
-        musicControls.style.left = window.innerWidth <= 768 ? "10px" : "12px";
-        musicControls.style.bottom = "10px";
-      }
-
-      function signOut() {
-        localStorage.removeItem("user_id");
-        localStorage.removeItem("full_name");
-        window.location.replace("landing.html?signedout=1");
-      }
-    </script>
-    <script src="my-adventures.js"></script>
+    <script type="module" src="/src/my-adventures.js"></script>
   </body>
 </html>

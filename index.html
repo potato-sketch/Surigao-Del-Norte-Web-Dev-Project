@@ -101,6 +101,23 @@
       </div>
     </section>
 
+    <aside id="townPanel" class="town-panel" aria-hidden="true" aria-labelledby="townPanelTitle">
+      <div class="town-panel-header">
+        <div>
+          <div class="town-panel-kicker">MUNICIPALITY</div>
+          <h5 class="town-panel-title" id="townPanelTitle"></h5>
+        </div>
+        <button type="button" class="town-panel-close" aria-label="Back to all towns">×</button>
+      </div>
+      <div class="town-panel-body">
+        <div class="town-panel-meta"></div>
+        <p class="town-panel-desc"></p>
+        <div class="town-panel-kicker">TOURIST SPOTS</div>
+        <ol class="town-panel-spots"></ol>
+        <a class="town-panel-packages spot-frame-packages" href="/tours.html">See tour packages →</a>
+      </div>
+    </aside>
+
     <aside
       id="spotDetailsModal"
       class="spot-frame"
@@ -127,8 +144,11 @@
           playsinline
           preload="metadata"
         ></video>
+        <img id="spotDetailsImage" class="spot-frame-image mb-3" alt="" />
         <p id="spotDetailsVideoFallback" class="small text-muted mb-3"></p>
-        <p id="spotDetailsDescription" class="mb-0"></p>
+        <p id="spotDetailsMunicipality" class="spot-frame-municipality mb-2"></p>
+        <p id="spotDetailsDescription" class="mb-3"></p>
+        <a id="spotDetailsPackages" class="spot-frame-packages" href="/tours.html">See tour packages for this town →</a>
       </div>
     </aside>
 

@@ -15,176 +15,87 @@
   <body>
     <nav>
       <div class="nav-brand">EXPLORE <span> SURIGAO DEL NORTE</span></div>
-      <a
-        href="my-adventures.html"
-        id="myQuestsBtn"
-        style="
-          margin-left: auto;
-          padding: 6px 12px;
-          background: var(--yellow);
-          border: none;
-          outline: 3px solid var(--brown);
-          box-shadow: 3px 3px 0 var(--brown);
-          font-family: var(--px);
-          font-size: 0.38rem;
-          color: var(--ink);
-          cursor: pointer;
-          letter-spacing: 0.05em;
-          text-decoration: none;
-          transition: transform 0.1s;
-        "
-        >MY QUESTS</a
-      >
-      <button
-        id="signOutBtn"
-        style="
-          margin-left: 10px;
-          padding: 6px 10px;
-          background: #7a5230;
-          border: none;
-          outline: 3px solid #3a1a08;
-          box-shadow: 3px 3px 0 #3a1a08;
-          font-family: var(--px);
-          font-size: 0.32rem;
-          color: #fff;
-          cursor: pointer;
-          letter-spacing: 0.05em;
-          transition: transform 0.1s;
-        "
-        onmouseover="this.style.transform='translate(-2px,-2px)'; this.style.boxShadow='5px 5px 0 #3a1a08';"
-        onmouseout="this.style.transform=''; this.style.boxShadow='3px 3px 0 #3a1a08';"
-        onclick="signOut()"
-      >
-        SIGN OUT
-      </button>
+      <a href="my-adventures.html" id="myQuestsBtn" class="nav-quests-btn">MY QUESTS</a>
+      <button type="button" id="signOutBtn" class="nav-signout-btn">SIGN OUT</button>
     </nav>
 
     <div class="px-strip"></div>
 
     <div class="controls">
-      <div
-        style="
-          display: flex;
-          gap: 12px;
-          flex-wrap: wrap;
-          align-items: center;
-          margin-bottom: 16px;
-        "
-      >
+      <div class="view-tabs" role="tablist">
+        <button type="button" class="view-tab active" data-view="packages" role="tab">🎒 TOUR PACKAGES</button>
+        <button type="button" class="view-tab" data-view="spots" role="tab">📍 TOURIST SPOTS BY TOWN</button>
+      </div>
+
+      <div class="filter-row">
         <div class="search-box">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8" />
             <path d="m21 21-4.35-4.35" />
           </svg>
-          <input
-            id="searchInput"
-            placeholder="SEARCH QUESTS..."
-            oninput="renderAll()"
-          />
+          <input id="searchInput" placeholder="SEARCH QUESTS, SPOTS OR TOWNS..." autocomplete="off" />
         </div>
+        <label class="muni-select-wrap">
+          <span>TOWN</span>
+          <select id="muniSelect">
+            <option value="">ALL MUNICIPALITIES</option>
+          </select>
+        </label>
       </div>
       <div class="cats" id="catRow"></div>
       <div class="result-count" id="resultCount"></div>
       <div class="grid" id="grid"></div>
+      <div id="spotsView" class="spots-view hidden"></div>
     </div>
 
-    <div class="modal-bd" id="bookBd" onclick="handleBd(event, 'bookBd')">
-      <div class="modal" id="bookModal">
+    <div class="modal-bd" id="bookBd">
+      <div class="modal" id="bookModal" role="dialog" aria-modal="true" aria-labelledby="stepTtl">
         <div class="modal-prog">
           <div class="modal-prog-fill" id="bookProg" style="width: 25%"></div>
         </div>
         <div class="modal-hdr" id="bookHdr">
           <div class="modal-hdr-l">
-            <button class="icon-btn hidden" id="backBtn" onclick="prevStep()">
-              ←
-            </button>
+            <button type="button" class="icon-btn hidden" id="backBtn" aria-label="Back">←</button>
             <div>
-              <div class="modal-step-lbl" id="stepLbl">STEP 1/3</div>
+              <div class="modal-step-lbl" id="stepLbl">STEP 1/4</div>
               <div class="modal-step-ttl" id="stepTtl">TOUR INFO</div>
             </div>
           </div>
-          <button class="icon-btn" onclick="closeModal('bookBd')">✕</button>
+          <button type="button" class="icon-btn" id="bookCloseBtn" aria-label="Close">✕</button>
         </div>
         <div class="modal-body">
           <div class="step active" id="s0">
             <img class="tour-img-prev" id="s0img" src="" alt="" />
             <div>
-              <div
-                style="
-                  font-family: var(--px);
-                  font-size: 0.55rem;
-                  letter-spacing: 0.05em;
-                  line-height: 1.8;
-                  margin-bottom: 6px;
-                "
-                id="s0name"
-              ></div>
-              <p
-                style="
-                  font-family: var(--body);
-                  font-weight: 600;
-                  font-size: 0.85rem;
-                  color: var(--ink);
-                  line-height: 1.65;
-                "
-                id="s0desc"
-              ></p>
+              <div class="s0-name" id="s0name"></div>
+              <p class="s0-desc" id="s0desc"></p>
+            </div>
+            <div class="incl-box">
+              <div class="incl-ttl">STOPS &amp; TOWNS</div>
+              <ol class="stop-list" id="s0stops"></ol>
             </div>
             <div class="incl-box">
               <div class="incl-ttl">INCLUDES</div>
               <div id="s0incl"></div>
             </div>
-            <div style="display: flex; align-items: center; gap: 12px">
+            <div class="s0-meta">
               <div class="px-stars" id="s0stars"></div>
-              <span
-                style="
-                  font-family: var(--px);
-                  font-size: 0.38rem;
-                  color: var(--dim);
-                "
-                id="s0rev"
-              ></span>
-              <span
-                style="
-                  font-family: var(--px);
-                  font-size: 0.38rem;
-                  color: var(--dim);
-                "
-                id="s0dur"
-              ></span>
+              <span id="s0rev"></span>
+              <span id="s0dur"></span>
             </div>
           </div>
 
           <div class="step" id="s1">
             <div class="field">
-              <label>SELECT DATE</label
-              ><input type="date" id="dateIn" oninput="validateStep()" />
+              <label for="dateIn">SELECT DATE</label>
+              <input type="date" id="dateIn" />
             </div>
             <div class="field">
               <label>NUMBER OF GUESTS</label>
               <div class="guest-row">
-                <button
-                  class="ctr-btn"
-                  style="background: var(--red); outline-color: #902020"
-                  onclick="chGuests(-1)"
-                >
-                  −
-                </button>
+                <button type="button" class="ctr-btn" id="guestMinus" style="background: var(--red); outline-color: #902020" aria-label="Fewer guests">−</button>
                 <span class="ctr-val" id="guestVal">2</span>
-                <button
-                  class="ctr-btn"
-                  style="background: var(--green); outline-color: var(--gdk)"
-                  onclick="chGuests(1)"
-                >
-                  +
-                </button>
+                <button type="button" class="ctr-btn" id="guestPlus" style="background: var(--green); outline-color: var(--gdk)" aria-label="More guests">+</button>
                 <span class="ctr-note" id="guestNote">MAX —</span>
               </div>
             </div>
@@ -210,54 +121,32 @@
               </div>
               <div class="cv-brand">VISA</div>
             </div>
+            <div class="demo-note">DEMO CHECKOUT — DO NOT ENTER A REAL CARD. CARD DETAILS ARE NEVER SENT OR STORED.</div>
             <div class="field">
-              <label> CARDHOLDER NAME</label
-              ><input
-                type="text"
-                id="cardHolder"
-                placeholder="As shown on card"
-                oninput="cvHolder.textContent = this.value || 'YOUR NAME'"
-              />
+              <label for="cardHolder">CARDHOLDER NAME</label>
+              <input type="text" id="cardHolder" placeholder="As shown on card" autocomplete="off" />
             </div>
             <div class="field">
-              <label> CARD NUMBER</label
-              ><input
-                type="text"
-                id="cardNum"
-                placeholder="1234 5678 9012 3456"
-                maxlength="19"
-                oninput="fmtCard(this)"
-              />
+              <label for="cardNum">CARD NUMBER</label>
+              <input type="text" id="cardNum" placeholder="1234 5678 9012 3456" maxlength="19" inputmode="numeric" autocomplete="off" />
             </div>
             <div class="two-col">
               <div class="field">
-                <label> EXPIRY</label
-                ><input
-                  type="text"
-                  id="cardExp"
-                  placeholder="MM/YY"
-                  maxlength="5"
-                  oninput="fmtExp(this)"
-                />
+                <label for="cardExp">EXPIRY</label>
+                <input type="text" id="cardExp" placeholder="MM/YY" maxlength="5" inputmode="numeric" autocomplete="off" />
               </div>
               <div class="field">
-                <label> CVV</label
-                ><input
-                  type="password"
-                  id="cardCvv"
-                  placeholder="•••"
-                  maxlength="3"
-                  oninput="this.value = this.value.replace(/\D/g, '')"
-                />
+                <label for="cardCvv">CVV</label>
+                <input type="password" id="cardCvv" placeholder="•••" maxlength="3" inputmode="numeric" autocomplete="off" />
               </div>
             </div>
-            <div class="sec-note">🛡 256-BIT SSL SECURE PAYMENT</div>
+            <div class="pay-error hidden" id="payError"></div>
             <div class="price-box" id="pb2"></div>
           </div>
 
           <div class="step" id="s3">
             <div class="confirmed">
-              <img src="public/success.png" alt="" width="20" height="20" />
+              <img src="/success.png" alt="" width="20" height="20" />
               <div class="conf-ttl">QUEST COMPLETE!</div>
               <div class="conf-detail" id="confDetail"></div>
               <div class="conf-box" id="confBox"></div>
@@ -269,7 +158,7 @@
           </div>
         </div>
         <div class="modal-footer" id="bookFtr">
-          <button class="pxbtn full" id="ctaBtn" onclick="nextStep()">
+          <button type="button" class="pxbtn full" id="ctaBtn">
             <span id="ctaTxt">BOOK NOW</span>
             <span id="ctaSpin" class="spinner hidden"></span>
           </button>
@@ -279,46 +168,7 @@
 
     <div class="toast-wrap" id="toastWrap"></div>
 
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="/music-manager.js"></script>
-    <script src="tours.js"></script>
-    <script>
-      const pageTransitionMs = 420;
-      let pageTransitionInProgress = false;
-
-      window.musicManager?.mountControls({ defaultTrack: "lofi" });
-
-      const musicControls = document.getElementById("sdnMusicControls");
-      if (musicControls) {
-        musicControls.style.top = "auto";
-        musicControls.style.right = "auto";
-        musicControls.style.left = window.innerWidth <= 768 ? "10px" : "12px";
-        musicControls.style.bottom = "10px";
-      }
-
-      if (!localStorage.getItem("user_id")) {
-        window.location.replace("landing.html");
-      }
-
-      function navigateWithTransition(event, url) {
-        if (event) event.preventDefault();
-        if (pageTransitionInProgress) return false;
-
-        pageTransitionInProgress = true;
-        document.body.classList.add("page-exiting");
-
-        window.setTimeout(() => {
-          window.location.href = url;
-        }, pageTransitionMs);
-
-        return false;
-      }
-
-      function signOut() {
-        localStorage.removeItem("user_id");
-        localStorage.removeItem("full_name");
-        navigateWithTransition(null, "landing.html?signedout=1");
-      }
-    </script>
+    <script type="module" src="/src/tours.js"></script>
   </body>
 </html>
