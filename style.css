@@ -154,13 +154,40 @@ canvas {
   pointer-events: none;
 }
 
+/* The room art is 1920x1080. The stage is a 16:9 box that covers the screen
+   the same way object-fit: cover would, so the monitor and poster are placed
+   and sized in the art's own coordinates (% and cqw of the stage) and stay
+   on the desk at every screen size. */
+.main-scene-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 100vh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+  container-type: inline-size;
+}
+
+/* Tall screens (phones): cover would crop the monitor and poster off the
+   sides, so zoom the room only enough to keep both in view, shift it so
+   they're centred, and fill above/below with the wall and floor colours. */
+@media (max-aspect-ratio: 1 / 1) {
+  .main-scene {
+    background: linear-gradient(to bottom, #4d5e75 50%, #6e2f28 50%);
+  }
+
+  .main-scene-stage {
+    width: 130vw;
+    transform: translate(-56%, -50%);
+  }
+}
+
 .main-scene-bg,
 .main-scene-desk {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 
 .main-scene-bg {
@@ -192,9 +219,13 @@ canvas {
 
 .scene-btn-img {
   display: block;
-  width: auto;
+  width: var(--img-w);
   height: auto;
   max-width: none;
+}
+
+.scene-btn .hover {
+  width: var(--img-hover-w);
 }
 
 .scene-btn .hover {
@@ -216,18 +247,81 @@ canvas {
   filter: brightness(1.05);
 }
 
+/* Positions are % of the 16:9 stage; widths are cqw (1cqw = 1% of the
+   stage width), so both scale with the room. Hover art is drawn at the
+   same pixel scale as the normal art, just with a bigger canvas. */
 .showcase-btn {
   left: 73%;
-  top: 57%;
-  --btn-transform: translate(-50%, -50%) scale(0.8);
-  --btn-hover-transform: translate(-50%, -50%) scale(0.84);
+  top: 55.3%;
+  --img-w: 52.2cqw;        /* showcase-btn.png, 914px wide */
+  --img-hover-w: 57.9cqw;  /* showcase-btn-hover.png, 1014px wide */
+  --btn-transform: translate(-50%, -50%);
+  --btn-hover-transform: translate(-50%, -50%) scale(1.05);
 }
 
 .booking-btn {
   left: 31.5%;
-  top: 34%;
-  --btn-transform: translate(-50%, -50%) scale(0.8);
-  --btn-hover-transform: translate(-50%, -50%) scale(0.84);
+  top: 34.5%;               /* stand base lands on the tabletop (desk art y≈500–530) */
+  --img-w: 22.2cqw;        /* booking-btn.png, 388px wide */
+  --img-hover-w: 44.1cqw;  /* booking-btn-hover.png, 771px wide */
+  --btn-transform: translate(-50%, -50%);
+  --btn-hover-transform: translate(-50%, -50%) scale(1.05);
+}
+
+/* Idle motion. It runs on the pictures, not the buttons, so it doesn't
+   fight the buttons' own position/hover transforms. */
+@keyframes monitorIdle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25%      { transform: translateY(-0.35cqw) rotate(-1deg); }
+  50%      { transform: translateY(0) rotate(0deg); }
+  75%      { transform: translateY(-0.2cqw) rotate(0.8deg); }
+}
+
+@keyframes posterSway {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(1.6deg) translateY(-0.25cqw); }
+}
+
+/* Hover: the monitor's burst lines buzz and the poster wobbles. */
+@keyframes monitorBuzz {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20%      { transform: rotate(-2deg) scale(1.02); }
+  40%      { transform: rotate(1.5deg) scale(0.99); }
+  60%      { transform: rotate(-1deg) scale(1.02); }
+  80%      { transform: rotate(1deg) scale(1); }
+}
+
+@keyframes posterWobble {
+  0%, 100% { transform: rotate(0deg); }
+  30%      { transform: rotate(-2.5deg); }
+  65%      { transform: rotate(2deg); }
+}
+
+.booking-btn .normal {
+  transform-origin: 50% 90%;
+  animation: monitorIdle 3.2s ease-in-out infinite;
+}
+
+.showcase-btn .normal {
+  transform-origin: 40% 95%;
+  animation: posterSway 4.6s ease-in-out infinite;
+  animation-delay: -1.3s;
+}
+
+.booking-btn .hover {
+  transform-origin: 50% 60%;
+  animation: monitorBuzz 0.9s ease-in-out infinite;
+}
+
+.showcase-btn .hover {
+  transform-origin: 40% 95%;
+  animation: posterWobble 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-btn-img {
+    animation: none !important;
+  }
 }
 
 .scene-btn:focus-visible {
@@ -245,18 +339,6 @@ body.pre-render-active .scene-back-button {
 
 .main-scene.is-hidden {
   display: none;
-}
-
-@media (max-width: 768px) {
-  .booking-btn {
-    left: 33%;
-    top: 36%;
-  }
-
-  .showcase-btn {
-    left: 71%;
-    top: 58%;
-  }
 }
 
 /* Loading Screen */

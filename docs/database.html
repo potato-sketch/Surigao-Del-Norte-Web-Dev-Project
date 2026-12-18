@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surigao tours database design</title>
+<meta name="claude:search" content="Database design notes for a Surigao del Norte tour-booking website on PostgreSQL: the triggers that enforce booking rules, the row level security policies that decide who can read or change each table, and how the eleven tables meet 1NF, 2NF, 3NF and BCNF. Looks like a technical design document in sea and sand colours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbf6ea,#0b2a33);--ink:light-dark(#12313a,#e8f3f1);--soft:light-dark(#5b6f72,#9fb9b9);
+  --card:light-dark(#ffffff,#103842);--line:light-dark(#d9ccae,#285662);
+  --sea:light-dark(#0f7c86,#4cc3c9);--green:light-dark(#2e9e4f,#5fd07f);--sun:light-dark(#d9771c,#f2a65a);
+  --band:light-dark(#0f7c86,#0f4c57)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+header h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;font-weight:800}
+header p{margin:0;max-width:62ch;font-size:17px;opacity:.92}
+.figs{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:24px}
+.figs div{font-size:14px;opacity:.9}.figs b{display:block;font-size:34px;line-height:1.1;font-weight:800}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:6px max(5vw,16px);white-space:nowrap}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--card);outline:2px solid var(--sea)}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 8px;font-weight:800}
+h3{font-size:19px;margin:28px 0 4px}
+h3 code{font-size:17px}
+.lead{color:var(--soft);margin:0 0 20px;max-width:70ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+figure{margin:0}
+figcaption{color:var(--soft);font-size:14px;margin-top:10px;max-width:80ch}
+.erd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.erd svg{display:block;width:1390px;max-width:none;height:auto;color:var(--ink);font-family:"JetBrains Mono",ui-monospace,monospace}
+@media(min-width:1300px){.erd svg{width:100%}}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:800;background:color-mix(in srgb,var(--card) 70%,var(--line))}
+tr:last-child td{border-bottom:0}
+td.k{font-weight:800;color:var(--sea);white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:1px 7px;border-radius:99px;margin:1px 3px 1px 0;color:#fff;white-space:nowrap}
+.pk{background:var(--sun)}.fk{background:var(--sea)}.uk{background:var(--green)}
+.desc{color:var(--soft);margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin-top:0}
+.card p{margin:6px 0 0}
+ul.nf{margin:8px 0 0;padding-left:20px}ul.nf li{margin:4px 0}
+footer{color:var(--soft);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:calc(8em + 10px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft);font-weight:800}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <h1>Explore Surigao del Norte: database design</h1>
+    <p>Eleven tables on Supabase PostgreSQL, normalised to 3NF (and BCNF). Places and tour packages are public; profiles, bookings and ratings are private to each signed-in user through row level security.</p>
+    <div class="figs">
+      <div><b>11</b>tables</div>
+      <div><b>2</b>junction tables</div>
+      <div><b>3</b>triggers</div>
+      <div><b>1</b>view</div>
+    </div>
+  </div>
+</header>
+
+<nav aria-label="Sections"><div class="scroll">
+  <a href="#triggers">Triggers</a><a href="#security">Security</a><a href="#normalisation">Normalisation</a>
+</div></nav>
+
+<section id="triggers" class="band"><div class="wrap">
+  <h2>Triggers: rules the database enforces itself</h2>
+  <p class="lead">These run inside PostgreSQL, so the browser can't skip or tamper with them.</p>
+  <table class="stack">
+    <thead><tr><th>Trigger</th><th>Runs on</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td class="k">on_auth_user_created</td><td><code>auth.users</code>, after insert</td><td>Creates the user's <code>profiles</code> row from the name typed at sign-up (falls back to the part of the email before @).</td></tr>
+      <tr><td class="k">bookings_prepare</td><td><code>bookings</code>, before insert</td><td>Rejects inactive packages, guest counts outside the package's min/max and past dates. Sets <code>user_id</code> from the login session, <code>total_paid</code> = price × guests × 1.12 (12% VAT), a random <code>ref_code</code> like SDN-1A2B3C4D, and <code>booked_at</code>.</td></tr>
+      <tr><td class="k">ratings_touch</td><td><code>ratings</code>, before insert or update</td><td>Sets <code>rated_at</code> to the current time.</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="security" class="band" style="padding-top:0"><div class="wrap">
+  <h2>Row level security: who can see and change what</h2>
+  <p class="lead">Supabase checks these policies on every query.</p>
+  <table class="stack">
+    <thead><tr><th>Table</th><th>Visitors</th><th>Signed-in users</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Catalogue: municipalities, spot_categories, tourist_spots, package_categories, tour_packages, package_spots, inclusions, package_inclusions</td><td>Read</td><td>Read. Changes only from the Supabase dashboard.</td></tr>
+      <tr><td class="k">profiles</td><td>None</td><td>Read and update their own profile.</td></tr>
+      <tr><td class="k">bookings</td><td>None</td><td>Read and create their own. Cancel (delete) their own only while the tour date hasn't passed.</td></tr>
+      <tr><td class="k">ratings</td><td>None</td><td>Read their own. Create or update only for their own bookings whose tour date has passed.</td></tr>
+      <tr><td class="k">package_rating_stats (view)</td><td>Read</td><td>Read. Shows counts and averages only, never who rated.</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="normalisation" class="band" style="padding-top:0"><div class="wrap">
+  <h2>Normalisation: 3NF and BCNF</h2>
+  <p class="lead">Every non-key column depends on the key, the whole key, and nothing but the key.</p>
+  <div class="grid2">
+    <div class="card"><h3>1NF: atomic values</h3><p>No lists in text columns. A package's stops and inclusions are rows in <code>package_spots</code> and <code>package_inclusions</code>. Every table has a primary key.</p></div>
+    <div class="card"><h3>2NF: whole-key dependency</h3><p>Only the two junction tables have composite keys. <code>stop_order</code> describes the package–spot pair; <code>package_inclusions</code> has no extra columns.</p></div>
+    <div class="card"><h3>3NF / BCNF: no transitive dependency</h3>
+      <ul class="nf">
+        <li>Categories, inclusions and towns are lookup tables referenced by FK.</li>
+        <li><code>ratings</code> has no <code>user_id</code>: the user is reached through the booking.</li>
+        <li>Email and password live only in Supabase's <code>auth.users</code>.</li>
+        <li>Unique columns (<code>slug</code>, <code>psgc_code</code>, <code>ref_code</code>) are candidate keys.</li>
+      </ul></div>
+    <div class="card"><h3>Design choices worth defending</h3>
+      <ul class="nf">
+        <li><code>total_paid</code> is stored because package prices can change later; it records what was charged at booking time.</li>
+        <li><code>package_rating_stats</code> is a view, computed on every query, so no derived data is stored.</li>
+        <li><code>lgu_type</code> and <code>island_group</code> are attributes of a town with a fixed set of allowed values (CHECK constraints).</li>
+      </ul></div>
+  </div>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Source of truth: <code>supabase/schema.sql</code> in the project repository.</div></footer>
+
+
+</body>
+</html>
